@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habakkuk 2:2 | Write The Vision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;700&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0a0908;
+            --parchment: #e8e0d0;
+            --parchment-dark: #c4b8a4;
+            --gold: #b8860b;
+            --gold-bright: #d4a843;
+            --gold-glow: rgba(184, 134, 11, 0.4);
+            --sepia: #3d3428;
+            --crimson: #6b1c1c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--ink);
+            color: var(--parchment);
+            font-family: 'Spectral', Georgia, serif;
+            min-height: 500vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Three.js Canvas */
+        #cosmos {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+        }
+
+        /* Atmospheric Overlay */
+        .atmosphere {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(107, 28, 28, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(184, 134, 11, 0.1) 0%, transparent 40%),
+                radial-gradient(ellipse at 50% 50%, transparent 0%, var(--ink) 100%);
+        }
+
+        /* Vignette */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            box-shadow: inset 0 0 200px rgba(0,0,0,0.8);
+        }
+
+        /* Scroll Progress */
+        .progress-rail {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--sepia), transparent);
+            z-index: 100;
+        }
+
+        .progress-fill {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 0%;
+            background: linear-gradient(to bottom, var(--gold), var(--gold-bright), var(--gold));
+            z-index: 101;
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        /* Main Content */
+        .scroll-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Section Base */
+        .sanctum {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            position: relative;
+        }
+
+        /* Hero */
+        .hero-sanctum {
+            height: 100vh;
+            text-align: center;
+        }
+
+        .inscription {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 7vw, 5rem);
+            font-weight: 700;
+            color: var(--parchment);
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(80px) scale(0.95);
+            text-shadow: 0 0 60px var(--gold-glow);
+        }
+
+        .reference-mark {
+            font-family: 'Spectral', serif;
+            font-size: clamp(1rem, 2.5vw, 1.6rem);
+            font-style: italic;
+            color: var(--parchment-dark);
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(40px);
+            letter-spacing: 0.2em;
+        }
+
+        .descent-prompt {
+            position: absolute;
+            bottom: 4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            opacity: 0;
+        }
+
+        .descent-prompt span {
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .descent-rune {
+            width: 28px;
+            height: 50px;
+            border: 2px solid var(--gold);
+            border-radius: 14px;
+            position: relative;
+        }
+
+        .descent-rune::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 10px;
+            background: var(--gold-bright);
+            border-radius: 2px;
+            animation: runePulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes runePulse {
+            0%, 100% { opacity: 1; top: 10px; }
+            50% { opacity: 0.3; top: 22px; }
+        }
+
+        /* Verse Chamber */
+        .verse-chamber {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .chapter-insignia {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+            color: var(--gold);
+            letter-spacing: 0.5em;
+            text-align: center;
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .verse-tome {
+            font-size: clamp(1.3rem, 2.8vw, 2rem);
+            line-height: 2.2;
+            color: var(--parchment);
+            text-align: left;
+        }
+
+        .verse-tome .lexicon {
+            display: inline-block;
+            margin: 0 0.2em 0.6em 0;
+            opacity: 0;
+            transform: translateY(40px) rotateX(15deg);
+        }
+
+        .verse-tome .lexicon:first-letter {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3em;
+            color: var(--gold);
+        }
+
+        /* Final */
+        .conclusion-sanctum {
+            min-height: 60vh;
+        }
+
+        .final-utterance {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+            color: var(--gold-bright);
+            letter-spacing: 0.15em;
+            opacity: 0;
+            transform: translateY(50px);
+            text-align: center;
+        }
+
+        .divider {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 2rem auto;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Three.js Background -->
+    <canvas id="cosmos"></canvas>
+    
+    <!-- Atmospheric Effects -->
+    <div class="atmosphere"></div>
+    <div class="vignette"></div>
+    
+    <!-- Progress -->
+    <div class="progress-rail"></div>
+    <div class="progress-fill" id="progressFill"></div>
+    
+    <!-- Scroll Content -->
+    <div class="scroll-content">
+        
+        <!-- Hero -->
+        <section class="sanctum hero-sanctum">
+            <h1 class="inscription">Write The Vision</h1>
+            <p class="reference-mark">Habakkuk 2:2</p>
+            <div class="descent-prompt">
+                <span>Descend</span>
+                <div class="descent-rune"></div>
+            </div>
+        </section>
+        
+        <!-- Verse -->
+        <section class="sanctum verse-chamber">
+            <div class="chapter-insignia">Habakkuk 2:2</div>
+            <div class="verse-tome" id="verseTome"></div>
+        </section>
+        
+        <!-- Conclusion -->
+        <section class="sanctum conclusion-sanctum">
+            <div class="divider"></div>
+            <p class="final-utterance">Make it plain upon tables, that he may run that readeth it.</p>
+            <div class="divider"></div>
+        </section>
+        
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // THREE.JS - Celestial Background
+        // ═══════════════════════════════════════════════════════════════
+        
+        const cosmosCanvas = document.getElementById('cosmos');
+        const cosmosScene = new THREE.Scene();
+        const cosmosCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const cosmosRenderer = new THREE.WebGLRenderer({ 
+            canvas: cosmosCanvas, 
+            antialias: true, 
+            alpha: true 
+        });
+        
+        cosmosRenderer.setSize(window.innerWidth, window.innerHeight);
+        cosmosRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        
+        // Star field
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 800;
+        const starPositions = new Float32Array(starCount * 3);
+        const starSizes = new Float32Array(starCount);
+        
+        for (let i = 0; i < starCount; i++) {
+            starPositions[i * 3] = (Math.random() - 0.5) * 50;
+            starPositions[i * 3 + 1] = (Math.random() - 0.5) * 50;
+            starPositions[i * 3 + 2] = (Math.random() - 0.5) * 30 - 10;
+            starSizes[i] = Math.random() * 2 + 0.5;
+        }
+        
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        starGeometry.setAttribute('size', new THREE.BufferAttribute(starSizes, 1));
+        
+        const starMaterial = new THREE.PointsMaterial({
+            size: 0.08,
+            color: 0xd4a843,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending,
+            sizeAttenuation: true
+        });
+        
+        const starField = new THREE.Points(starGeometry, starMaterial);
+        cosmosScene.add(starField);
+        
+        // Nebula clouds
+        const nebulaGeometry = new THREE.PlaneGeometry(40, 40);
+        const nebulaMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                uTime: { value: 0 },
+                uColor1: { value: new THREE.Color(0x3d3428) },
+                uColor2: { value: new THREE.Color(0x6b1c1c) }
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform float uTime;
+                uniform vec3 uColor1;
+                uniform vec3 uColor2;
+                varying vec2 vUv;
+                
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+                }
+                
+                float noise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    f = f * f * (3.0 - 2.0 * f);
+                    float a = hash(i);
+                    float b = hash(i + vec2(1.0, 0.0));
+                    float c = hash(i + vec2(0.0, 1.0));
+                    float d = hash(i + vec2(1.0, 1.0));
+                    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+                }
+                
+                float fbm(vec2 p) {
+                    float v = 0.0;
+                    float a = 0.5;
+                    for (int i = 0; i < 4; i++) {
+                        v += a * noise(p);
+                        p *= 2.0;
+                        a *= 0.5;
+                    }
+                    return v;
+                }
+                
+                void main() {
+                    vec2 uv = vUv;
+                    float n = fbm(uv * 3.0 + uTime * 0.05);
+                    float n2 = fbm(uv * 5.0 - uTime * 0.03);
+                    float combined = n * 0.6 + n2 * 0.4;
+                    vec3 color = mix(uColor1, uColor2, combined * 0.3);
+                    float alpha = combined * 0.15;
+                    gl_FragColor = vec4(color, alpha);
+                }
+            `,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        
+        const nebula = new THREE.Mesh(nebulaGeometry, nebulaMaterial);
+        nebula.position.z = -15;
+        cosmosScene.add(nebula);
+        
+        cosmosCamera.position.z = 8;
+        
+        // Gentle mouse interaction
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        
+        function cosmosAnimate() {
+            requestAnimationFrame(cosmosAnimate);
+            
+            const time = performance.now() * 0.001;
+            
+            // Rotate stars slowly
+            starField.rotation.y = time * 0.02;
+            starField.rotation.x = Math.sin(time * 0.01) * 0.1;
+            
+            // Nebula movement
+            nebulaMaterial.uniforms.uTime.value = time;
+            
+            // Mouse parallax
+            cosmosCamera.position.x += (mouseX * 0.5 - cosmosCamera.position.x) * 0.02;
+            cosmosCamera.position.y += (-mouseY * 0.3 - cosmosCamera.position.y) * 0.02;
+            cosmosCamera.lookAt(0, 0, 0);
+            
+            cosmosRenderer.render(cosmosScene, cosmosCamera);
+        }
+        cosmosAnimate();
+        
+        window.addEventListener('resize', () => {
+            cosmosCamera.aspect = window.innerWidth / window.innerHeight;
+            cosmosCamera.updateProjectionMatrix();
+            cosmosRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ═══════════════════════════════════════════════════════════════
+        // ANIME.JS - Scroll-Based Animations
+        // ═══════════════════════════════════════════════════════════════
+        
+        // Scripture text
+        const scripture = "And the LORD answered me, and said, Write the vision, and make it plain upon tables, that he may run that readeth it.";
+        
+        // Split into words and wrap
+        const tomeElement = document.getElementById('verseTome');
+        const lexiconElements = [];
+        
+        scripture.split(' ').forEach((word, index) => {
+            const span = document.createElement('span');
+            span.className = 'lexicon';
+            span.textContent = word;
+            span.dataset.index = index;
+            tomeElement.appendChild(span);
+            lexiconElements.push(span);
+        });
+
+        // ─────────────────────────────────────────────────────────────
+        // Hero Entrance - Timeline
+        // ─────────────────────────────────────────────────────────────
+        
+        const heroTimeline = anime.timeline({
+            easing: 'easeOutExpo',
+            duration: 800
+        });
+        
+        heroTimeline
+            .add({
+                targets: '.inscription',
+                opacity: [0, 1],
+                translateY: [80, 0],
+                scale: [0.95, 1],
+                duration: 1800,
+                delay: 400
+            })
+            .add({
+                targets: '.reference-mark',
+                opacity: [0, 1],
+                translateY: [40, 0],
+                duration: 1200
+            }, '-=1000')
+            .add({
+                targets: '.descent-prompt',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 1000
+            }, '-=600');
+
+        // ─────────────────────────────────────────────────────────────
+        // Scroll-Triggered Animations
+        // ─────────────────────────────────────────────────────────────
+        
+        const state = {
+            verseRevealed: false,
+            finalRevealed: false,
+            scrollProgress: 0
+        };
+        
+        function handleScroll() {
+            const scrollY = window.pageYOffset;
+            const windowH = window.innerHeight;
+            const docH = document.documentElement.scrollHeight;
+            
+            // Update progress bar
+            state.scrollProgress = scrollY / (docH - windowH);
+            anime.set('#progressFill', {
+                height: (state.scrollProgress * 100) + '%'
+            });
+            
+            // ─── Verse Section Trigger ───
+            const verseSection = document.querySelector('.verse-chamber');
+            const verseTrigger = verseSection.offsetTop - windowH * 0.8;
+            
+            if (scrollY >= verseTrigger && !state.verseRevealed) {
+                state.verseRevealed = true;
+                triggerVerseAnimation();
+            }
+            
+            // ─── Final Section Trigger ───
+            const finalSection = document.querySelector('.conclusion-sanctum');
+            const finalTrigger = finalSection.offsetTop - windowH * 0.75;
+            
+            if (scrollY >= finalTrigger && !state.finalRevealed) {
+                state.finalRevealed = true;
+                triggerFinalAnimation();
+            }
+            
+            // ─── Parallax on Stars ───
+            const starParallax = scrollY * 0.0001;
+            anime.set(starField.rotation, {
+                z: starParallax * Math.PI
+            });
+        }
+        
+        // Verse reveal animation
+        function triggerVerseAnimation() {
+            // Chapter insignia first
+            anime({
+                targets: '.chapter-insignia',
+                opacity: [0, 1],
+                translateY: [50, 0],
+                duration: 1400,
+                easing: 'easeOutQuart'
+            });
+            
+            // Words stagger in - using anime.stagger per ANIME.md
+            anime({
+                targets: '.lexicon',
+                opacity: [0, 1],
+                translateY: [40, 0],
+                rotateX: [15, 0],
+                delay: anime.stagger(80, {start: 400}),
+                duration: 900,
+                easing: 'easeOutQuart',
+                complete: function() {
+                    // Subtle floating after reveal
+                    anime({
+                        targets: '.lexicon',
+                        translateY: [
+                            { value: -3, duration: 1500 },
+                            { value: 0, duration: 1500 }
+                        ],
+                        delay: anime.stagger(50),
+                        easing: 'easeInOutSine',
+                        loop: true,
+                        direction: 'alternate'
+                    });
+                }
+            });
+        }
+        
+        // Final section animation
+        function triggerFinalAnimation() {
+            anime({
+                targets: '.divider',
+                opacity: [0, 1],
+                width: [0, 60],
+                delay: anime.stagger(200),
+                duration: 1000,
+                easing: 'easeOutQuart'
+            });
+            
+            anime({
+                targets: '.final-utterance',
+                opacity: [0, 1],
+                translateY: [50, 0],
+                duration: 1600,
+                easing: 'easeOutExpo',
+                delay: 600
+            });
+        }
+        
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        
+        // Initial check
+        handleScroll();
+
+        // ═══════════════════════════════════════════════════════════════
+        // Accessibility - Reduced Motion
+        // ═══════════════════════════════════════════════════════════════
+        
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        
+        if (prefersReducedMotion.matches) {
+            // Instant reveal, no motion
+            anime.set(['.inscription', '.reference-mark', '.descent-prompt', '.chapter-insignia', '.lexicon', '.final-utterance', '.divider'], {
+                opacity: 1,
+                translateY: 0,
+                scale: 1,
+                rotateX: 0
+            });
+            anime.set('#progressFill', { height: '100%' });
+        }
+        
+    </script>
+</body>
+</html>
